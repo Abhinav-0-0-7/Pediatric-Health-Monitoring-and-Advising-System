@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Dashboard — GrowWell</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .appt-card { background:var(--white); border-radius:var(--radius); box-shadow:var(--shadow-sm); margin-bottom:16px; overflow:hidden; border-left:4px solid var(--gray-4); }
+    .appt-card.pending { border-left-color:var(--warning); }
+    .appt-card.accepted { border-left-color:var(--accent); }
+    .appt-card.declined { border-left-color:var(--danger); }
+    .appt-card-header { padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--gray-5); }
+    .appt-card-body { padding:16px 20px; }
+    .appt-meta { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:16px; }
+    .appt-meta-item { font-size:13px; color:var(--gray-2); }
+    .appt-meta-item strong { display:block; color:var(--dark); font-weight:700; font-size:14px; }
+    .action-bar { display:flex; gap:10px; padding-top:14px; border-top:1px solid var(--gray-5); flex-wrap:wrap; }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🌱</div>
+      <div class="sidebar-logo-text">GrowWell <small>Doctor Portal</small></div>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-avatar" id="doc-avatar">D</div>
+        <div>
+          <div class="sidebar-user-name" id="doc-name">Loading...</div>
+          <div class="sidebar-user-role" id="doc-spec">Pediatrician</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" onclick="showTab('overview')"><span class="nav-icon">🏠</span> Overview</button>
+      <button class="nav-item" onclick="showTab('pending')"><span class="nav-icon">⏳</span> Pending Requests <span class="sidebar-badge hidden" id="pending-badge">0</span></button>
+      <button class="nav-item" onclick="showTab('accepted')"><span class="nav-icon">✅</span> Accepted</button>
+      <button class="nav-item" onclick="showTab('declined')"><span class="nav-icon">❌</span> Declined</button>
+      <div class="nav-section-label">Account</div>
+      <button class="nav-item" onclick="showTab('patients')"><span class="nav-icon">👶</span> Find Patients</button>
+      <button class="nav-item" onclick="showTab('myprofile')"><span class="nav-icon">👤</span> My Profile</button>
+      <a class="nav-item" href="about.html"><span class="nav-icon">ℹ️</span> About</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="nav-item" onclick="logout()"><span class="nav-icon">🚪</span> Logout</button>
+    </div>
+  </div>
+
+  <div class="app-content">
+
+    <!-- OVERVIEW -->
+    <div id="tab-overview" class="tab-content active">
+      <div class="page-header">
+        <div class="page-title" id="doc-greeting">Welcome, Doctor</div>
+        <div class="page-subtitle">Manage your appointment requests below</div>
+      </div>
+      <div class="stats-grid" id="doc-stats"></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">⏳ Pending Appointment Requests</div><button class="btn btn-sm btn-primary" onclick="showTab('pending')">View All</button></div>
+        <div class="card-body" id="overview-pending"></div>
+      </div>
+    </div>
+
+    <!-- PENDING -->
+    <div id="tab-pending" class="tab-content">
+      <div class="page-header">
+        <div class="page-title">Pending Requests</div>
+        <div class="page-subtitle">Review and respond to appointment requests from parents</div>
+      </div>
+      <div id="pending-list"></div>
+    </div>
+
+    <!-- ACCEPTED -->
+    <div id="tab-accepted" class="tab-content">
+      <div class="page-header">
+        <div class="page-title">Accepted Appointments</div>
+        <div class="page-subtitle">Your confirmed upcoming appointments</div>
+      </div>
+      <div id="accepted-list"></div>
+    </div>
+
+    <!-- DECLINED -->
+    <div id="tab-declined" class="tab-content">
+      <div class="page-header">
+        <div class="page-title">Declined Requests</div>
+        <div class="page-subtitle">Appointment requests you have declined</div>
+      </div>
+      <div id="declined-list"></div>
+    </div>
+
+
+    <!-- FIND PATIENTS -->
+    <div id="tab-patients" class="tab-content">
+      <div class="page-header">
+        <div class="page-title">👶 Find Patients</div>
+        <div class="page-subtitle">Browse parents who have registered their children on GrowWell</div>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+        <input type="text" id="patient-search" class="form-control" placeholder="🔍 Search by parent name, child name or city..." style="flex:1;min-width:220px;" oninput="renderPatients()">
+        <select id="age-filter" class="form-control" style="width:160px;" onchange="renderPatients()">
+          <option value="">All Ages</option>
+          <option value="0-2">0–2 years</option>
+          <option value="3-5">3–5 years</option>
+          <option value="6-10">6–10 years</option>
+          <option value="11-18">11–18 years</option>
+        </select>
+      </div>
+      <div id="patients-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;"></div>
+    </div>
+
+    <!-- MY PROFILE -->
+    <div id="tab-myprofile" class="tab-content">
+      <div class="page-header">
+        <div class="page-title">My Profile</div>
+        <div class="page-subtitle">Your registered information visible to parents</div>
+      </div>
+      <div class="card">
+        <div class="card-body" id="doc-profile-content"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ACCEPT MODAL -->
+<div class="modal-overlay" id="accept-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✅ Accept Appointment</div>
+      <button class="modal-close" onclick="closeModal('accept-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-success">The parent will be notified with the confirmed appointment details.</div>
+      <div id="accept-appt-info" style="background:var(--gray-7); border-radius:10px; padding:14px; margin-bottom:16px;"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Confirm Date *</label>
+          <input type="date" id="confirm-date" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Confirm Time *</label>
+          <select id="confirm-time" class="form-control">
+            <option value="">Select time</option>
+            <option>09:00 AM</option><option>09:30 AM</option>
+            <option>10:00 AM</option><option>10:30 AM</option>
+            <option>11:00 AM</option><option>11:30 AM</option>
+            <option>12:00 PM</option><option>02:00 PM</option>
+            <option>02:30 PM</option><option>03:00 PM</option>
+            <option>03:30 PM</option><option>04:00 PM</option>
+            <option>04:30 PM</option><option>05:00 PM</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Note for Parent (optional)</label>
+        <textarea id="accept-note" class="form-control" rows="3" placeholder="Any preparation instructions, documents to bring, etc." style="resize:vertical;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('accept-modal')">Cancel</button>
+      <button class="btn btn-success" onclick="confirmAccept()">✅ Confirm Acceptance</button>
+    </div>
+  </div>
+</div>
+
+<!-- DECLINE MODAL -->
+<div class="modal-overlay" id="decline-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">❌ Decline Appointment</div>
+      <button class="modal-close" onclick="closeModal('decline-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-danger">The parent will be notified that their request was declined along with your reason.</div>
+      <div class="form-group">
+        <label>Reason for Declining *</label>
+        <select id="decline-reason-select" class="form-control" onchange="updateDeclineReason(this.value)">
+          <option value="">Select a reason</option>
+          <option value="Not available on this date">Not available on this date</option>
+          <option value="Fully booked — please try a different date">Fully booked — please try a different date</option>
+          <option value="Outside my area of specialization — please consult a relevant specialist">Outside my area of specialization</option>
+          <option value="Emergency leave — please reschedule">Emergency leave — please reschedule</option>
+          <option value="custom">Other (custom reason)</option>
+        </select>
+      </div>
+      <div class="form-group" id="custom-reason-wrap" style="display:none;">
+        <label>Custom Reason</label>
+        <textarea id="custom-reason-text" class="form-control" rows="3" placeholder="Enter your reason..." style="resize:vertical;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('decline-modal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDecline()">❌ Decline Request</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// GROWWELL CORE v4 — Shared across all pages
+// Credentials → localStorage (permanent)
+// Session      → sessionStorage (clears on tab close / browser close)
+// ══════════════════════════════════════════
+
+const DB = {
+  get:    (key, def=null) => { try { const v=localStorage.getItem(key); return v!==null?JSON.parse(v):def; } catch { return def; } },
+  set:    (key, val)      => { try { localStorage.setItem(key,JSON.stringify(val)); return true; } catch { return false; } },
+  remove: (key)           => { try { localStorage.removeItem(key); } catch {} },
+  exists: (key)           => { try { return localStorage.getItem(key)!==null; } catch { return false; } }
+};
+
+const Session = {
+  getParent:   () => { try { return sessionStorage.getItem('gw_parent')||null; } catch { return null; } },
+  getDoctor:   () => { try { return sessionStorage.getItem('gw_doctor')||null; } catch { return null; } },
+  setParent:   (e)=> { try { sessionStorage.setItem('gw_parent',e); } catch {} },
+  setDoctor:   (e)=> { try { sessionStorage.setItem('gw_doctor',e); } catch {} },
+  clearParent: () => { try { sessionStorage.removeItem('gw_parent'); } catch {} },
+  clearDoctor: () => { try { sessionStorage.removeItem('gw_doctor'); } catch {} },
+  isParent:    () => { try { return sessionStorage.getItem('gw_parent')!==null; } catch { return false; } },
+  isDoctor:    () => { try { return sessionStorage.getItem('gw_doctor')!==null; } catch { return false; } }
+};
+
+function registerParent(data) {
+  var e=data.email,p=data.password,n=data.name,ph=data.phone;
+  if(!e||!p||!n||!ph) return {ok:false,msg:'All required fields must be filled.'};
+  if(DB.exists('parent_'+e)) return {ok:false,msg:'This email is already registered. Please sign in.'};
+  if(p.length<6) return {ok:false,msg:'Password must be at least 6 characters.'};
+  DB.set('parent_'+e, {email:e,password:p,name:n,phone:ph,address:data.address||'',city:data.city||'',relation:data.relation||'',createdAt:Date.now()});
+  var pidx=DB.get('parent_index',[]);
+  if(!pidx.includes(e)){pidx.push(e);DB.set('parent_index',pidx);}
+  return {ok:true};
+}
+
+function loginParent(email, password) {
+  if(!email||!password) return {ok:false,msg:'Enter your email and password.'};
+  var acc=DB.get('parent_'+email);
+  if(!acc) return {ok:false,msg:'No parent account with this email. Please sign up first.'};
+  if(acc.password!==password) return {ok:false,msg:'Wrong password. Try again.'};
+  Session.setParent(email);
+  return {ok:true};
+}
+
+function registerDoctor(data) {
+  var e=data.email,p=data.password,n=data.name,ph=data.phone,sp=data.specialization,ho=data.hospital,li=data.licenseNo,ci=data.city;
+  if(!e||!p||!n||!ph||!sp||!ho||!li||!ci) return {ok:false,msg:'All required fields must be filled.'};
+  if(DB.exists('doctor_'+e)) return {ok:false,msg:'This email is already registered. Please sign in.'};
+  if(p.length<6) return {ok:false,msg:'Password must be at least 6 characters.'};
+  var rating=(3.8+Math.random()*1.2).toFixed(1);
+  DB.set('doctor_'+e, {email:e,password:p,name:n,phone:ph,specialization:sp,hospital:ho,licenseNo:li,experience:data.experience||'',city:ci,address:data.address||'',fee:data.fee||'',rating:rating,approved:true,createdAt:Date.now()});
+  var idx=DB.get('doctor_index',[]);
+  if(!idx.includes(e)){idx.push(e);DB.set('doctor_index',idx);}
+  return {ok:true};
+}
+
+function loginDoctor(email, password) {
+  if(!email||!password) return {ok:false,msg:'Enter your email and password.'};
+  var acc=DB.get('doctor_'+email);
+  if(!acc) return {ok:false,msg:'No doctor account with this email. Please register first.'};
+  if(acc.password!==password) return {ok:false,msg:'Wrong password. Try again.'};
+  Session.setDoctor(email);
+  return {ok:true};
+}
+
+function logout() { Session.clearParent(); Session.clearDoctor(); window.location.href='index.html'; }
+
+function requireParent() { if(!Session.isParent()){window.location.href='index.html';return false;} return true; }
+function requireDoctor() { if(!Session.isDoctor()){window.location.href='index.html';return false;} return true; }
+
+function toast(msg, type, dur) {
+  type=type||'info'; dur=dur||3500;
+  var icons={success:'✅',error:'❌',info:'ℹ️',warning:'⚠️'};
+  var c=document.getElementById('toast-container');
+  if(!c){c=document.createElement('div');c.id='toast-container';c.className='toast-container';document.body.appendChild(c);}
+  var t=document.createElement('div');
+  t.className='toast '+type;
+  t.innerHTML='<span>'+icons[type]+'</span><span>'+msg+'</span>';
+  c.appendChild(t);
+  setTimeout(function(){t.style.opacity='0';t.style.transform='translateX(30px)';t.style.transition='0.3s';setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},350);},dur);
+}
+
+function openModal(id)  { var el=document.getElementById(id); if(el){el.classList.add('open');} }
+function closeModal(id) { var el=document.getElementById(id); if(el){el.classList.remove('open');} }
+
+function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function genId() { return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function fmtDate(d) { if(!d)return'N/A'; try{return new Date(d).toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric'});}catch{return d;} }
+function fmtDateTime(ts) { if(!ts)return'N/A'; try{return new Date(ts).toLocaleString('en-IN',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch{return'';} }
+</script>
+<script>
+  if (!requireDoctor()) {}
+
+  let doctorEmail = Session.getDoctor();
+  let doctor = DB.get('doctor_' + doctorEmail) || {};
+  let pendingApptId = null;
+
+  var _lastPending = -1;
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('doc-avatar').textContent = (doctor.name||doctorEmail)[0].toUpperCase();
+    document.getElementById('doc-name').textContent = 'Dr. ' + (doctor.name||doctorEmail);
+    document.getElementById('doc-spec').textContent = doctor.specialization||'Doctor';
+    document.getElementById('doc-greeting').textContent = 'Welcome, Dr. ' + ((doctor.name||'').split(' ')[0]) + ' \uD83D\uDC4B';
+
+    renderOverview();
+    renderProfile();
+
+    _lastPending = getMyAppts('pending').length;
+    setInterval(function() {
+      var pending = getMyAppts('pending');
+      var badge = document.getElementById('pending-badge');
+      if(pending.length>0){badge.textContent=pending.length;badge.classList.remove('hidden');}
+      else badge.classList.add('hidden');
+      if(_lastPending>=0 && pending.length>_lastPending) {
+        toast('\uD83D\uDD14 ' + (pending.length-_lastPending) + ' new appointment request received!', 'info', 6000);
+        renderOverview();
+      }
+      _lastPending = pending.length;
+    }, 8000);
+  });
+
+  function showTab(name) {
+    document.querySelectorAll('.tab-content').forEach(function(el){el.classList.remove('active');});
+    document.querySelectorAll('.nav-item').forEach(function(el){el.classList.remove('active');});
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(function(b){ if(b.getAttribute('onclick')==="showTab('"+name+"')") b.classList.add('active'); });
+    if(name==='pending') renderList('pending');
+    if(name==='accepted') renderList('accepted');
+    if(name==='declined') renderList('declined');
+    if(name==='patients') renderPatients();
+  }
+
+  function renderPatients() {
+    var q = (document.getElementById('patient-search')||{value:''}).value.toLowerCase();
+    var af = (document.getElementById('age-filter')||{value:''}).value;
+    var grid = document.getElementById('patients-grid');
+    if(!grid) return;
+
+    // Get all parent emails
+    var parentIdx = DB.get('parent_index', []);
+    // Also scan by looking at child_ keys — collect all parents who have child profiles
+    var allParents = [];
+    // Try known parent index first
+    parentIdx.forEach(function(pe) {
+      var p = DB.get('parent_'+pe);
+      var c = DB.get('child_'+pe);
+      if(p && c) allParents.push({parent:p, child:c, email:pe});
+    });
+    // Also find parents from appointments (fallback discovery)
+    DB.get('appointments',[]).forEach(function(a) {
+      if(a.parentEmail && !allParents.find(function(x){return x.email===a.parentEmail;})) {
+        var p = DB.get('parent_'+a.parentEmail);
+        var c = DB.get('child_'+a.parentEmail);
+        if(p && c) allParents.push({parent:p, child:c, email:a.parentEmail});
+      }
+    });
+
+    if(!allParents.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:48px 20px;">'
+        +'<div style="font-size:48px;margin-bottom:12px;">👶</div>'
+        +'<h3 style="margin:0 0 10px;">No Patients Registered Yet</h3>'
+        +'<p style="color:#78716c;max-width:340px;margin:0 auto;line-height:1.6;font-size:14px;">Once parents sign up and set up their child profile on GrowWell, they will appear here.</p>'
+        +'</div>';
+      return;
+    }
+
+    var filtered = allParents.filter(function(item) {
+      var c = item.child, p = item.parent;
+      var matchQ = !q
+        || (c.name||'').toLowerCase().includes(q)
+        || (p.name||'').toLowerCase().includes(q)
+        || (p.city||'').toLowerCase().includes(q);
+      var matchAge = !af;
+      if(af) {
+        var parts = af.split('-');
+        var lo=parseInt(parts[0]), hi=parseInt(parts[1]);
+        matchAge = c.age >= lo && c.age <= hi;
+      }
+      return matchQ && matchAge;
+    });
+
+    if(!filtered.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;">'
+        +'<div style="font-size:40px;margin-bottom:12px;">🔍</div>'
+        +'<h3>No results</h3><p style="color:#78716c;">Try clearing the search or filter.</p></div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(function(item) {
+      var c=item.child, p=item.parent;
+      var bmiColor = c.bmi<14?'#3b82f6':c.bmi<18.5?'#10b981':c.bmi<22?'#f59e0b':'#ef4444';
+      var bmiLabel = c.bmi<14?'Underweight':c.bmi<18.5?'Healthy':c.bmi<22?'Slightly Overweight':'Overweight';
+      // Check if this parent has any appointment with this doctor
+      var hasAppt = DB.get('appointments',[]).some(function(a){return a.parentEmail===item.email && a.doctorEmail===doctorEmail;});
+      return '<div style="background:white;border-radius:16px;padding:20px;border:1.5px solid #e7e5e4;box-shadow:0 2px 8px rgba(0,0,0,0.06);">'
+        +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">'
+        +'<div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#0d9488,#38bdf8);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;flex-shrink:0;">'+(c.name||'C')[0].toUpperCase()+'</div>'
+        +'<div><div style="font-weight:700;font-size:15px;color:#0a1628;">'+c.name+'</div>'
+        +'<div style="font-size:13px;color:#78716c;">Parent: '+p.name+' · '+c.gender+' · Age '+c.age+' yrs</div></div></div>'
+        +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:14px;">'
+        +'<div style="background:#f8fafc;border-radius:8px;padding:8px 10px;"><div style="color:#78716c;font-size:11px;font-weight:600;text-transform:uppercase;margin-bottom:2px;">Height</div><div style="font-weight:700;color:#0a1628;">'+c.height+' cm</div></div>'
+        +'<div style="background:#f8fafc;border-radius:8px;padding:8px 10px;"><div style="color:#78716c;font-size:11px;font-weight:600;text-transform:uppercase;margin-bottom:2px;">Weight</div><div style="font-weight:700;color:#0a1628;">'+c.weight+' kg</div></div>'
+        +'<div style="background:#f8fafc;border-radius:8px;padding:8px 10px;"><div style="color:#78716c;font-size:11px;font-weight:600;text-transform:uppercase;margin-bottom:2px;">BMI</div><div style="font-weight:700;color:'+bmiColor+';">'+c.bmi+' — '+bmiLabel+'</div></div>'
+        +'<div style="background:#f8fafc;border-radius:8px;padding:8px 10px;"><div style="color:#78716c;font-size:11px;font-weight:600;text-transform:uppercase;margin-bottom:2px;">City</div><div style="font-weight:700;color:#0a1628;">'+(p.city||'N/A')+'</div></div>'
+        +'</div>'
+        +(hasAppt ? '<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;color:#166534;text-align:center;">✓ Existing appointment</div>'
+          : '<div style="font-size:12px;color:#78716c;text-align:center;padding:6px;background:#fafaf9;border-radius:8px;">Patient on GrowWell — contact via appointment system</div>')
+        +'</div>';
+    }).join('');
+  }
+
+  function getMyAppts(status) {
+    const all = DB.get('appointments', []);
+    return all.filter(a => a.doctorEmail === doctorEmail && a.status === status);
+  }
+
+  function renderOverview() {
+    const pending = getMyAppts('pending');
+    const accepted = getMyAppts('accepted');
+    const declined = getMyAppts('declined');
+
+    // Badge
+    const badge = document.getElementById('pending-badge');
+    if (pending.length > 0) { badge.textContent = pending.length; badge.classList.remove('hidden'); }
+    else badge.classList.add('hidden');
+
+    // Stats
+    document.getElementById('doc-stats').innerHTML = [
+      { icon:'⏳', val: pending.length, label:'Pending Requests', color:'#f59e0b', bg:'#fef3c7' },
+      { icon:'✅', val: accepted.length, label:'Accepted', color:'#10b981', bg:'#d1fae5' },
+      { icon:'❌', val: declined.length, label:'Declined', color:'#ef4444', bg:'#fee2e2' },
+      { icon:'📅', val: accepted.length + pending.length, label:'Total Appointments', color:'#2563eb', bg:'#dbeafe' }
+    ].map(s => `<div class="stat-card" style="border-left-color:${s.color}">
+      <div class="stat-icon" style="background:${s.bg}; font-size:22px;">${s.icon}</div>
+      <div><div class="stat-value" style="color:${s.color}">${s.val}</div><div class="stat-label">${s.label}</div></div>
+    </div>`).join('');
+
+    // Recent pending
+    const el = document.getElementById('overview-pending');
+    if (!pending.length) {
+      el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">✅</div><div class="empty-state-title">No pending requests</div><div class="empty-state-text">All requests have been handled. Great job!</div></div>`;
+    } else {
+      el.innerHTML = pending.slice(0, 3).map(a => apptCardHTML(a, true)).join('');
+    }
+  }
+
+  function renderList(status) {
+    const appts = getMyAppts(status);
+    const el = document.getElementById(status + '-list');
+    if (!appts.length) {
+      el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${status === 'pending' ? '⏳' : status === 'accepted' ? '✅' : '❌'}</div><div class="empty-state-title">No ${status} appointments</div></div>`;
+      return;
+    }
+    el.innerHTML = appts.map(a => apptCardHTML(a, status === 'pending')).join('');
+  }
+
+  function apptCardHTML(a, showActions) {
+    return `<div class="appt-card ${a.status}">
+      <div class="appt-card-header">
+        <div class="card-title">${a.status === 'pending' ? '⏳' : a.status === 'accepted' ? '✅' : '❌'} ${a.childName} — Parent: ${a.parentName} <span class="badge badge-${a.status === 'pending' ? 'pending' : a.status === 'accepted' ? 'accepted' : 'declined'}">${a.status.toUpperCase()}</span></div>
+        <div style="font-size:12px; color:var(--gray-3);">${fmtDateTime(a.createdAt)}</div>
+      </div>
+      <div class="appt-card-body">
+        <div class="appt-meta">
+          <div class="appt-meta-item"><span>👶 Child</span><strong>${a.childName}</strong></div>
+          <div class="appt-meta-item"><span>👨‍👩‍👧 Parent</span><strong>${a.parentName}</strong></div>
+          <div class="appt-meta-item"><span>📅 Requested Date</span><strong>${fmtDate(a.date)}</strong></div>
+          <div class="appt-meta-item"><span>🕐 Requested Time</span><strong>${a.time}</strong></div>
+          <div class="appt-meta-item"><span>📋 Reason</span><strong>${a.reason}</strong></div>
+          ${a.notes ? `<div class="appt-meta-item"><span>📝 Parent Notes</span><strong>${a.notes}</strong></div>` : ''}
+        </div>
+        ${a.status === 'accepted' ? `
+          <div class="alert alert-success" style="margin:0;">
+            ✅ Confirmed for ${fmtDate(a.confirmedDate || a.date)} at ${a.confirmedTime || a.time}
+            ${a.doctorNote ? ` | Note: ${a.doctorNote}` : ''}
+          </div>` : ''}
+        ${a.status === 'declined' ? `
+          <div class="alert alert-danger" style="margin:0;">
+            ❌ Declined — Reason: ${a.declineReason || 'Not specified'}
+          </div>` : ''}
+        ${showActions ? `<div class="action-bar">
+          <button class="btn btn-success" onclick="openAccept('${a.id}')">✅ Accept</button>
+          <button class="btn btn-danger" onclick="openDecline('${a.id}')">❌ Decline</button>
+        </div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function openAccept(id) {
+    const all = DB.get('appointments', []);
+    const a = all.find(x => x.id === id);
+    if (!a) return;
+    pendingApptId = id;
+    document.getElementById('confirm-date').value = a.date;
+    document.getElementById('confirm-time').value = a.time;
+    document.getElementById('accept-note').value = '';
+    document.getElementById('accept-appt-info').innerHTML = `
+      <strong>👶 ${a.childName}</strong> | Parent: ${a.parentName}<br>
+      📅 Requested: ${fmtDate(a.date)} at ${a.time}<br>
+      📋 Reason: ${a.reason}`;
+    openModal('accept-modal');
+  }
+
+  function confirmAccept() {
+    const confirmedDate = document.getElementById('confirm-date').value;
+    const confirmedTime = document.getElementById('confirm-time').value;
+    const doctorNote = document.getElementById('accept-note').value.trim();
+
+    if (!confirmedDate) { toast('Please select a confirmed date.', 'error'); return; }
+    if (!confirmedTime) { toast('Please select a confirmed time.', 'error'); return; }
+
+    const all = DB.get('appointments', []);
+    const idx = all.findIndex(x => x.id === pendingApptId);
+    if (idx === -1) { toast('Appointment not found.', 'error'); return; }
+
+    all[idx].status = 'accepted';
+    all[idx].confirmedDate = confirmedDate;
+    all[idx].confirmedTime = confirmedTime;
+    all[idx].doctorNote = doctorNote;
+    all[idx].respondedAt = Date.now();
+    DB.set('appointments', all);
+
+    toast('Appointment accepted! Parent has been notified.', 'success');
+    closeModal('accept-modal');
+    renderOverview();
+    renderList('pending');
+  }
+
+  function openDecline(id) {
+    pendingApptId = id;
+    document.getElementById('decline-reason-select').value = '';
+    document.getElementById('custom-reason-wrap').style.display = 'none';
+    document.getElementById('custom-reason-text').value = '';
+    openModal('decline-modal');
+  }
+
+  function updateDeclineReason(val) {
+    document.getElementById('custom-reason-wrap').style.display = val === 'custom' ? 'block' : 'none';
+  }
+
+  function confirmDecline() {
+    const sel = document.getElementById('decline-reason-select').value;
+    let reason = sel;
+    if (sel === 'custom') {
+      reason = document.getElementById('custom-reason-text').value.trim();
+      if (!reason) { toast('Please enter a reason for declining.', 'error'); return; }
+    }
+    if (!reason) { toast('Please select a reason for declining.', 'error'); return; }
+
+    const all = DB.get('appointments', []);
+    const idx = all.findIndex(x => x.id === pendingApptId);
+    if (idx === -1) { toast('Appointment not found.', 'error'); return; }
+
+    all[idx].status = 'declined';
+    all[idx].declineReason = reason;
+    all[idx].respondedAt = Date.now();
+    DB.set('appointments', all);
+
+    toast('Appointment declined. Parent has been notified.', 'info');
+    closeModal('decline-modal');
+    renderOverview();
+    renderList('pending');
+  }
+
+  function renderProfile() {
+    document.getElementById('doc-profile-content').innerHTML = `
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div>
+          <div class="form-group"><label>Full Name</label><div style="font-size:16px; font-weight:700;">Dr. ${doctor.name}</div></div>
+          <div class="form-group"><label>Specialization</label><div style="font-size:16px; font-weight:700;">${doctor.specialization}</div></div>
+          <div class="form-group"><label>Hospital / Clinic</label><div style="font-size:16px; font-weight:700;">${doctor.hospital}</div></div>
+          <div class="form-group"><label>Experience</label><div style="font-size:16px; font-weight:700;">${doctor.experience || 'N/A'} years</div></div>
+        </div>
+        <div>
+          <div class="form-group"><label>Email</label><div style="font-size:16px; font-weight:700;">${doctorEmail}</div></div>
+          <div class="form-group"><label>Phone</label><div style="font-size:16px; font-weight:700;">${doctor.phone}</div></div>
+          <div class="form-group"><label>License No.</label><div style="font-size:16px; font-weight:700;">${doctor.licenseNo}</div></div>
+          <div class="form-group"><label>City</label><div style="font-size:16px; font-weight:700;">${doctor.city || 'N/A'}</div></div>
+          <div class="form-group"><label>Consultation Fee</label><div style="font-size:16px; font-weight:700;">${doctor.fee ? '₹' + doctor.fee : 'Not specified'}</div></div>
+          <div class="form-group"><label>Rating</label><div style="font-size:16px; font-weight:700;">⭐ ${doctor.rating || '4.0'} / 5.0</div></div>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--gray-5); padding-top:16px; margin-top:8px;">
+        <div class="alert alert-info">Your profile is visible to parents when they search for doctors. All information was provided during registration.</div>
+      </div>`;
+  }
+</script>
+<script>
+window.addEventListener("pagehide",function(e){if(!e.persisted){Session.clearParent();Session.clearDoctor();}});
+</script>
+</body>
+</html>

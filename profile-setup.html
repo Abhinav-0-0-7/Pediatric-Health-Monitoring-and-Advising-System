@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Child Profile Setup — GrowWell</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .setup-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--grad-subtle);padding:40px 20px;}
+    .setup-card{background:var(--white);border-radius:var(--r-xl);padding:44px;max-width:640px;width:100%;box-shadow:var(--shadow-2xl);border:var(--border-light);}
+    .setup-card-header{text-align:center;margin-bottom:36px;}
+    .setup-card-icon{font-size:54px;margin-bottom:14px;display:block;}
+    .section-form{display:none;}
+    .section-form.active{display:block;animation:fadeIn 0.25s var(--ease-out);}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+    .bmi-live{display:none;background:var(--grad-subtle);border:var(--border-light);border-radius:var(--r-md);padding:18px;margin-top:10px;text-align:center;}
+    .bmi-live-val{font-family:var(--font-display);font-size:36px;margin:4px 0;}
+  </style>
+</head>
+<body>
+<div class="setup-wrap">
+  <div class="setup-card animate-up">
+    <div class="setup-card-header">
+      <span class="setup-card-icon">👶</span>
+      <h2 style="font-family:var(--font-display);font-size:28px;letter-spacing:-0.02em;margin-bottom:6px;">Set Up Your Child's Profile</h2>
+      <p style="color:var(--stone);font-size:14px;">We need some details to personalise the health analysis.</p>
+    </div>
+
+    <div class="setup-stepper">
+      <div class="step-item"><div class="step-dot active" id="dot1">1</div></div>
+      <div class="step-item"><div class="step-line" id="line1"></div></div>
+      <div class="step-item"><div class="step-dot" id="dot2">2</div></div>
+      <div class="step-item"><div class="step-line" id="line2"></div></div>
+      <div class="step-item"><div class="step-dot" id="dot3">3</div></div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="section-form active" id="step1-form">
+      <h3 style="font-family:var(--font-display);font-size:20px;margin-bottom:20px;color:var(--ink);">Basic Information</h3>
+      <div class="form-group"><label>Child's Full Name *</label><input type="text" id="child-name" class="form-control" placeholder="e.g. Arjun Sharma"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Date of Birth *</label><input type="date" id="child-dob" class="form-control"></div>
+        <div class="form-group"><label>Gender *</label><select id="child-gender" class="form-control"><option value="">Select gender</option><option>Male</option><option>Female</option></select></div>
+      </div>
+      <div class="form-group"><label>Blood Group</label><select id="child-blood" class="form-control"><option value="">Unknown / Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+      <div class="form-group"><label>Known Allergies</label><input type="text" id="child-allergies" class="form-control" placeholder="e.g. Peanuts, Dust (or None)"></div>
+      <div class="form-group"><label>Pre-existing Medical Conditions</label><input type="text" id="child-conditions" class="form-control" placeholder="e.g. Asthma (or None)"></div>
+      <button class="btn btn-primary btn-full btn-lg" onclick="goStep(2)">Continue: Measurements →</button>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="section-form" id="step2-form">
+      <h3 style="font-family:var(--font-display);font-size:20px;margin-bottom:20px;">Current Measurements</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Height (cm) *</label><input type="number" id="child-height" class="form-control" placeholder="e.g. 115" min="30" max="220"><div class="form-hint">30–220 cm</div></div>
+        <div class="form-group"><label>Weight (kg) *</label><input type="number" id="child-weight" class="form-control" placeholder="e.g. 20" min="1" max="200" step="0.1"><div class="form-hint">1–200 kg</div></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Head Circumference (cm)</label><input type="number" id="child-headcirc" class="form-control" placeholder="e.g. 52 (optional)" min="20" max="80" step="0.1"></div>
+        <div class="form-group"><label>Birth Weight (kg)</label><input type="number" id="child-birthweight" class="form-control" placeholder="e.g. 3.2 (optional)" min="0.5" max="6" step="0.1"></div>
+      </div>
+      <div class="bmi-live" id="bmi-preview">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--stone);font-weight:700;">Live BMI Calculation</div>
+        <div class="bmi-live-val" id="bmi-preview-val"></div>
+        <div id="bmi-preview-cat" style="font-size:14px;font-weight:600;"></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:24px;">
+        <button class="btn btn-secondary btn-full" onclick="goStep(1)">← Back</button>
+        <button class="btn btn-primary btn-full" onclick="goStep(3)">Continue: Lifestyle →</button>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="section-form" id="step3-form">
+      <h3 style="font-family:var(--font-display);font-size:20px;margin-bottom:20px;">Lifestyle & Dietary Info</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Diet Type</label><select id="child-diet" class="form-control"><option>Omnivore</option><option>Vegetarian</option><option>Vegan</option></select></div>
+        <div class="form-group"><label>Activity Level</label><select id="child-activity" class="form-control"><option value="low">Sedentary</option><option value="moderate" selected>Moderately Active</option><option value="high">Very Active</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Average Sleep (hrs/night)</label><input type="number" id="child-sleep" class="form-control" placeholder="e.g. 9" min="4" max="14"></div>
+        <div class="form-group"><label>Screen Time (hrs/day)</label><input type="number" id="child-screen" class="form-control" placeholder="e.g. 2" min="0" max="16"></div>
+      </div>
+      <div class="form-group"><label>Existing Pediatrician (optional)</label><input type="text" id="child-doc" class="form-control" placeholder="Dr. Name"></div>
+      <div style="display:flex;gap:12px;margin-top:24px;">
+        <button class="btn btn-secondary btn-full" onclick="goStep(2)">← Back</button>
+        <button class="btn btn-success btn-full btn-lg" onclick="saveProfile()">✅ Complete Setup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// GROWWELL CORE v4 — Shared across all pages
+// Credentials → localStorage (permanent)
+// Session      → sessionStorage (clears on tab close / browser close)
+// ══════════════════════════════════════════
+
+const DB = {
+  get:    (key, def=null) => { try { const v=localStorage.getItem(key); return v!==null?JSON.parse(v):def; } catch { return def; } },
+  set:    (key, val)      => { try { localStorage.setItem(key,JSON.stringify(val)); return true; } catch { return false; } },
+  remove: (key)           => { try { localStorage.removeItem(key); } catch {} },
+  exists: (key)           => { try { return localStorage.getItem(key)!==null; } catch { return false; } }
+};
+
+const Session = {
+  getParent:   () => { try { return sessionStorage.getItem('gw_parent')||null; } catch { return null; } },
+  getDoctor:   () => { try { return sessionStorage.getItem('gw_doctor')||null; } catch { return null; } },
+  setParent:   (e)=> { try { sessionStorage.setItem('gw_parent',e); } catch {} },
+  setDoctor:   (e)=> { try { sessionStorage.setItem('gw_doctor',e); } catch {} },
+  clearParent: () => { try { sessionStorage.removeItem('gw_parent'); } catch {} },
+  clearDoctor: () => { try { sessionStorage.removeItem('gw_doctor'); } catch {} },
+  isParent:    () => { try { return sessionStorage.getItem('gw_parent')!==null; } catch { return false; } },
+  isDoctor:    () => { try { return sessionStorage.getItem('gw_doctor')!==null; } catch { return false; } }
+};
+
+function registerParent(data) {
+  var e=data.email,p=data.password,n=data.name,ph=data.phone;
+  if(!e||!p||!n||!ph) return {ok:false,msg:'All required fields must be filled.'};
+  if(DB.exists('parent_'+e)) return {ok:false,msg:'This email is already registered. Please sign in.'};
+  if(p.length<6) return {ok:false,msg:'Password must be at least 6 characters.'};
+  DB.set('parent_'+e, {email:e,password:p,name:n,phone:ph,address:data.address||'',city:data.city||'',relation:data.relation||'',createdAt:Date.now()});
+  var pidx=DB.get('parent_index',[]);
+  if(!pidx.includes(e)){pidx.push(e);DB.set('parent_index',pidx);}
+  return {ok:true};
+}
+
+function loginParent(email, password) {
+  if(!email||!password) return {ok:false,msg:'Enter your email and password.'};
+  var acc=DB.get('parent_'+email);
+  if(!acc) return {ok:false,msg:'No parent account with this email. Please sign up first.'};
+  if(acc.password!==password) return {ok:false,msg:'Wrong password. Try again.'};
+  Session.setParent(email);
+  return {ok:true};
+}
+
+function registerDoctor(data) {
+  var e=data.email,p=data.password,n=data.name,ph=data.phone,sp=data.specialization,ho=data.hospital,li=data.licenseNo,ci=data.city;
+  if(!e||!p||!n||!ph||!sp||!ho||!li||!ci) return {ok:false,msg:'All required fields must be filled.'};
+  if(DB.exists('doctor_'+e)) return {ok:false,msg:'This email is already registered. Please sign in.'};
+  if(p.length<6) return {ok:false,msg:'Password must be at least 6 characters.'};
+  var rating=(3.8+Math.random()*1.2).toFixed(1);
+  DB.set('doctor_'+e, {email:e,password:p,name:n,phone:ph,specialization:sp,hospital:ho,licenseNo:li,experience:data.experience||'',city:ci,address:data.address||'',fee:data.fee||'',rating:rating,approved:true,createdAt:Date.now()});
+  var idx=DB.get('doctor_index',[]);
+  if(!idx.includes(e)){idx.push(e);DB.set('doctor_index',idx);}
+  return {ok:true};
+}
+
+function loginDoctor(email, password) {
+  if(!email||!password) return {ok:false,msg:'Enter your email and password.'};
+  var acc=DB.get('doctor_'+email);
+  if(!acc) return {ok:false,msg:'No doctor account with this email. Please register first.'};
+  if(acc.password!==password) return {ok:false,msg:'Wrong password. Try again.'};
+  Session.setDoctor(email);
+  return {ok:true};
+}
+
+function logout() { Session.clearParent(); Session.clearDoctor(); window.location.href='index.html'; }
+
+function requireParent() { if(!Session.isParent()){window.location.href='index.html';return false;} return true; }
+function requireDoctor() { if(!Session.isDoctor()){window.location.href='index.html';return false;} return true; }
+
+function toast(msg, type, dur) {
+  type=type||'info'; dur=dur||3500;
+  var icons={success:'✅',error:'❌',info:'ℹ️',warning:'⚠️'};
+  var c=document.getElementById('toast-container');
+  if(!c){c=document.createElement('div');c.id='toast-container';c.className='toast-container';document.body.appendChild(c);}
+  var t=document.createElement('div');
+  t.className='toast '+type;
+  t.innerHTML='<span>'+icons[type]+'</span><span>'+msg+'</span>';
+  c.appendChild(t);
+  setTimeout(function(){t.style.opacity='0';t.style.transform='translateX(30px)';t.style.transition='0.3s';setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},350);},dur);
+}
+
+function openModal(id)  { var el=document.getElementById(id); if(el){el.classList.add('open');} }
+function closeModal(id) { var el=document.getElementById(id); if(el){el.classList.remove('open');} }
+
+function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function genId() { return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function fmtDate(d) { if(!d)return'N/A'; try{return new Date(d).toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric'});}catch{return d;} }
+function fmtDateTime(ts) { if(!ts)return'N/A'; try{return new Date(ts).toLocaleString('en-IN',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch{return'';} }
+</script>
+<script>
+  if(!requireParent()){}
+  let currentStep=1;
+
+  function goStep(step){
+    if(step===2){const name=document.getElementById('child-name').value.trim();const dob=document.getElementById('child-dob').value;const gender=document.getElementById('child-gender').value;if(!name){toast('Please enter the child\'s name.','error');return;}if(!dob){toast('Please enter date of birth.','error');return;}if(!gender){toast('Please select gender.','error');return;}const age=getAge(dob);if(age<0||age>18){toast('Child must be 0–18 years old.','error');return;}}
+    if(step===3){const h=parseFloat(document.getElementById('child-height').value);const w=parseFloat(document.getElementById('child-weight').value);if(!h||h<30||h>220){toast('Please enter a valid height (30–220 cm).','error');return;}if(!w||w<1||w>200){toast('Please enter a valid weight (1–200 kg).','error');return;}}
+    document.getElementById(`step${currentStep}-form`).classList.remove('active');
+    document.getElementById(`dot${currentStep}`).classList.remove('active');
+    document.getElementById(`dot${currentStep}`).classList.add('done');
+    if(currentStep<3)document.getElementById(`line${currentStep}`).classList.add('done');
+    currentStep=step;
+    document.getElementById(`step${currentStep}-form`).classList.add('active');
+    document.getElementById(`dot${currentStep}`).classList.add('active');
+    document.getElementById(`dot${currentStep}`).classList.remove('done');
+  }
+
+  function getAge(dob){const b=new Date(dob);const n=new Date();let a=n.getFullYear()-b.getFullYear();const m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))a--;return a;}
+
+  document.getElementById('child-height').addEventListener('input',updateBMI);
+  document.getElementById('child-weight').addEventListener('input',updateBMI);
+
+  function updateBMI(){const h=parseFloat(document.getElementById('child-height').value);const w=parseFloat(document.getElementById('child-weight').value);const el=document.getElementById('bmi-preview');if(h&&w&&h>0){const bmi=w/((h/100)**2);document.getElementById('bmi-preview-val').textContent=bmi.toFixed(1);const{label,color}=getBMICat(bmi);document.getElementById('bmi-preview-cat').textContent=label;document.getElementById('bmi-preview-cat').style.color=color;document.getElementById('bmi-preview-val').style.color=color;el.style.display='block';}else{el.style.display='none';}}
+
+  function getBMICat(bmi){if(bmi<14)return{label:'Underweight',color:'#3b82f6'};if(bmi<18)return{label:'Healthy Weight',color:'#10b981'};if(bmi<22)return{label:'Slightly Overweight',color:'#f59e0b'};return{label:'Overweight',color:'#ef4444'};}
+
+  function saveProfile(){
+    const pe=Session.getParent();
+    const name=document.getElementById('child-name').value.trim();
+    const dob=document.getElementById('child-dob').value;
+    const gender=document.getElementById('child-gender').value;
+    const blood=document.getElementById('child-blood').value;
+    const allergies=document.getElementById('child-allergies').value.trim()||'None';
+    const conditions=document.getElementById('child-conditions').value.trim()||'None';
+    const height=parseFloat(document.getElementById('child-height').value);
+    const weight=parseFloat(document.getElementById('child-weight').value);
+    const headCirc=document.getElementById('child-headcirc').value;
+    const birthWeight=document.getElementById('child-birthweight').value;
+    const diet=document.getElementById('child-diet').value;
+    const activity=document.getElementById('child-activity').value;
+    const sleep=document.getElementById('child-sleep').value;
+    const screen=document.getElementById('child-screen').value;
+    const existingDoc=document.getElementById('child-doc').value.trim();
+    const age=getAge(dob);
+    const bmi=parseFloat((weight/((height/100)**2)).toFixed(2));
+    DB.set('child_'+pe,{name,dob,gender,blood,allergies,conditions,height,weight,headCirc,birthWeight,diet,activity,sleep,screen,existingDoc,age,bmi,setupDate:Date.now()});
+    const records=DB.get('records_'+pe,[]);
+    records.push({age,height,weight,date:new Date().toISOString().split('T')[0],note:'Initial measurement'});
+    DB.set('records_'+pe,records);
+    toast('Profile saved!','success');
+    setTimeout(()=>window.location.href='parent-dashboard.html',900);
+  }
+</script>
+<script>
+window.addEventListener("pagehide",function(e){if(!e.persisted){Session.clearParent();Session.clearDoctor();}});
+</script>
+</body>
+</html>

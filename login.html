@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — GrowWell</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-left">
+    <div class="auth-left-content">
+      <a href="index.html" class="logo"><div class="logo-mark">🌱</div><div class="logo-text" style="font-size:24px">Grow<em>Well</em></div></a>
+      <h2>Empowering parents with health intelligence</h2>
+      <p>In today's fast-paced world, staying on top of your child's health has never been more important — or easier.</p>
+      <div class="auth-features">
+        <div class="auth-feature"><div class="auth-feature-icon">📊</div><div class="auth-feature-text">BMI & Growth Analytics</div></div>
+        <div class="auth-feature"><div class="auth-feature-icon">🩸</div><div class="auth-feature-text">Blood Report Interpretation</div></div>
+        <div class="auth-feature"><div class="auth-feature-icon">👨‍⚕️</div><div class="auth-feature-text">Verified Pediatrician Network</div></div>
+        <div class="auth-feature"><div class="auth-feature-icon">📥</div><div class="auth-feature-text">Downloadable Health Reports</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div style="margin-bottom:20px;">
+      <div class="auth-tabs" id="role-tabs">
+        <button class="auth-tab active" id="role-parent" onclick="selectRole('parent')">👨‍👩‍👧 Parent</button>
+        <button class="auth-tab" id="role-doctor" onclick="selectRole('doctor')">👨‍⚕️ Doctor</button>
+      </div>
+    </div>
+    <div class="auth-tabs" id="action-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="selectTab('login')">Sign In</button>
+      <button class="auth-tab" id="tab-signup" onclick="selectTab('signup')">Create Account</button>
+    </div>
+
+    <!-- PARENT LOGIN -->
+    <div id="parent-login">
+      <div class="auth-header"><div class="auth-title">Welcome back</div><div class="auth-subtitle">Sign in to your parent account</div></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="pl-email" class="form-control" placeholder="your@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="pl-pass" class="form-control" placeholder="Your password"></div>
+      <button class="btn btn-primary btn-full btn-lg" onclick="doParentLogin()">Sign In →</button>
+      <p style="text-align:center;margin-top:12px;"><button onclick="showForgot('parent')" style="background:none;border:none;color:var(--teal);font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;">Forgot Password?</button></p>
+    </div>
+
+    <!-- PARENT SIGNUP -->
+    <div id="parent-signup" class="hidden">
+      <div class="auth-header"><div class="auth-title">Create your account</div><div class="auth-subtitle">Join GrowWell — free forever</div></div>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="ps-name" class="form-control" placeholder="Your name"></div>
+        <div class="form-group"><label>Relation to Child *</label><select id="ps-relation" class="form-control"><option value="">Select</option><option>Father</option><option>Mother</option><option>Guardian</option><option>Grandparent</option></select></div>
+      </div>
+      <div class="form-group"><label>Email Address *</label><input type="email" id="ps-email" class="form-control" placeholder="your@email.com"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Password *</label><input type="password" id="ps-pass" class="form-control" placeholder="Min 6 characters"></div>
+        <div class="form-group"><label>Confirm Password *</label><input type="password" id="ps-pass2" class="form-control" placeholder="Re-enter password"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Phone Number *</label><input type="tel" id="ps-phone" class="form-control" placeholder="10-digit number"></div>
+        <div class="form-group"><label>City</label><input type="text" id="ps-city" class="form-control" placeholder="Your city"></div>
+      </div>
+      <div class="form-group"><label>Home Address</label><input type="text" id="ps-address" class="form-control" placeholder="Street address"></div>
+      <button class="btn btn-primary btn-full btn-lg" onclick="doParentSignup()">Create Account →</button>
+      <p style="font-size:12px;color:var(--stone-2);margin-top:10px;text-align:center;">By signing up, you agree to our Terms & Privacy Policy.</p>
+    </div>
+
+    <!-- DOCTOR LOGIN -->
+    <div id="doctor-login" class="hidden">
+      <div class="auth-header"><div class="auth-title">Doctor sign in</div><div class="auth-subtitle">Access your appointments dashboard</div></div>
+      <div class="form-group"><label>Registered Email</label><input type="email" id="dl-email" class="form-control" placeholder="doctor@hospital.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="dl-pass" class="form-control" placeholder="Your password"></div>
+      <button class="btn btn-primary btn-full btn-lg" onclick="doDoctorLogin()">Sign In →</button>
+      <p style="text-align:center;margin-top:12px;"><button onclick="showForgot('doctor')" style="background:none;border:none;color:var(--teal);font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;">Forgot Password?</button></p>
+    </div>
+
+    <!-- DOCTOR SIGNUP -->
+    <div id="doctor-signup" class="hidden">
+      <div class="auth-header"><div class="auth-title">Doctor registration</div><div class="auth-subtitle">Join our verified pediatric network</div></div>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name (Dr.) *</label><input type="text" id="ds-name" class="form-control" placeholder="Dr. Full Name"></div>
+        <div class="form-group"><label>Specialization *</label><select id="ds-spec" class="form-control"><option value="">Select</option><option>Pediatrician</option><option>Pediatric Nutritionist</option><option>Pediatric Endocrinologist</option><option>Child Psychologist</option><option>Neonatologist</option><option>General Physician</option></select></div>
+      </div>
+      <div class="form-group"><label>Email Address *</label><input type="email" id="ds-email" class="form-control" placeholder="doctor@hospital.com"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Password *</label><input type="password" id="ds-pass" class="form-control" placeholder="Min 6 characters"></div>
+        <div class="form-group"><label>Confirm Password *</label><input type="password" id="ds-pass2" class="form-control" placeholder="Confirm"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Medical License No. *</label><input type="text" id="ds-license" class="form-control" placeholder="MCI/State License"></div>
+        <div class="form-group"><label>Years of Experience</label><input type="number" id="ds-exp" class="form-control" placeholder="e.g. 10" min="0" max="60"></div>
+      </div>
+      <div class="form-group"><label>Hospital / Clinic Name *</label><input type="text" id="ds-hospital" class="form-control" placeholder="Hospital or clinic"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Phone Number *</label><input type="tel" id="ds-phone" class="form-control" placeholder="10-digit number"></div>
+        <div class="form-group"><label>City *</label><input type="text" id="ds-city" class="form-control" placeholder="City"></div>
+      </div>
+      <div class="form-group"><label>Clinic Address (for appointments)</label><input type="text" id="ds-address" class="form-control" placeholder="Full address"></div>
+      <div class="form-group"><label>Consultation Fee (₹)</label><input type="number" id="ds-fee" class="form-control" placeholder="e.g. 500" min="0"></div>
+      <button class="btn btn-primary btn-full btn-lg" onclick="doDoctorSignup()">Register as Doctor →</button>
+    </div>
+
+    <div class="auth-link"><a href="index.html">← Back to Home</a></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// GROWWELL CORE v4 — Shared across all pages
+// Credentials → localStorage (permanent)
+// Session      → sessionStorage (clears on tab close / browser close)
+// ══════════════════════════════════════════
+
+const DB = {
+  get:    (key, def=null) => { try { const v=localStorage.getItem(key); return v!==null?JSON.parse(v):def; } catch { return def; } },
+  set:    (key, val)      => { try { localStorage.setItem(key,JSON.stringify(val)); return true; } catch { return false; } },
+  remove: (key)           => { try { localStorage.removeItem(key); } catch {} },
+  exists: (key)           => { try { return localStorage.getItem(key)!==null; } catch { return false; } }
+};
+
+const Session = {
+  getParent:   () => { try { return sessionStorage.getItem('gw_parent')||null; } catch { return null; } },
+  getDoctor:   () => { try { return sessionStorage.getItem('gw_doctor')||null; } catch { return null; } },
+  setParent:   (e)=> { try { sessionStorage.setItem('gw_parent',e); } catch {} },
+  setDoctor:   (e)=> { try { sessionStorage.setItem('gw_doctor',e); } catch {} },
+  clearParent: () => { try { sessionStorage.removeItem('gw_parent'); } catch {} },
+  clearDoctor: () => { try { sessionStorage.removeItem('gw_doctor'); } catch {} },
+  isParent:    () => { try { return sessionStorage.getItem('gw_parent')!==null; } catch { return false; } },
+  isDoctor:    () => { try { return sessionStorage.getItem('gw_doctor')!==null; } catch { return false; } }
+};
+
+function registerParent(data) {
+  var e=data.email,p=data.password,n=data.name,ph=data.phone;
+  if(!e||!p||!n||!ph) return {ok:false,msg:'All required fields must be filled.'};
+  if(DB.exists('parent_'+e)) return {ok:false,msg:'This email is already registered. Please sign in.'};
+  if(p.length<6) return {ok:false,msg:'Password must be at least 6 characters.'};
+  DB.set('parent_'+e, {email:e,password:p,name:n,phone:ph,address:data.address||'',city:data.city||'',relation:data.relation||'',createdAt:Date.now()});
+  var pidx=DB.get('parent_index',[]);
+  if(!pidx.includes(e)){pidx.push(e);DB.set('parent_index',pidx);}
+  return {ok:true};
+}
+
+function loginParent(email, password) {
+  if(!email||!password) return {ok:false,msg:'Enter your email and password.'};
+  var acc=DB.get('parent_'+email);
+  if(!acc) return {ok:false,msg:'No parent account with this email. Please sign up first.'};
+  if(acc.password!==password) return {ok:false,msg:'Wrong password. Try again.'};
+  Session.setParent(email);
+  return {ok:true};
+}
+
+function registerDoctor(data) {
+  var e=data.email,p=data.password,n=data.name,ph=data.phone,sp=data.specialization,ho=data.hospital,li=data.licenseNo,ci=data.city;
+  if(!e||!p||!n||!ph||!sp||!ho||!li||!ci) return {ok:false,msg:'All required fields must be filled.'};
+  if(DB.exists('doctor_'+e)) return {ok:false,msg:'This email is already registered. Please sign in.'};
+  if(p.length<6) return {ok:false,msg:'Password must be at least 6 characters.'};
+  var rating=(3.8+Math.random()*1.2).toFixed(1);
+  DB.set('doctor_'+e, {email:e,password:p,name:n,phone:ph,specialization:sp,hospital:ho,licenseNo:li,experience:data.experience||'',city:ci,address:data.address||'',fee:data.fee||'',rating:rating,approved:true,createdAt:Date.now()});
+  var idx=DB.get('doctor_index',[]);
+  if(!idx.includes(e)){idx.push(e);DB.set('doctor_index',idx);}
+  return {ok:true};
+}
+
+function loginDoctor(email, password) {
+  if(!email||!password) return {ok:false,msg:'Enter your email and password.'};
+  var acc=DB.get('doctor_'+email);
+  if(!acc) return {ok:false,msg:'No doctor account with this email. Please register first.'};
+  if(acc.password!==password) return {ok:false,msg:'Wrong password. Try again.'};
+  Session.setDoctor(email);
+  return {ok:true};
+}
+
+function logout() { Session.clearParent(); Session.clearDoctor(); window.location.href='index.html'; }
+
+function requireParent() { if(!Session.isParent()){window.location.href='index.html';return false;} return true; }
+function requireDoctor() { if(!Session.isDoctor()){window.location.href='index.html';return false;} return true; }
+
+function toast(msg, type, dur) {
+  type=type||'info'; dur=dur||3500;
+  var icons={success:'✅',error:'❌',info:'ℹ️',warning:'⚠️'};
+  var c=document.getElementById('toast-container');
+  if(!c){c=document.createElement('div');c.id='toast-container';c.className='toast-container';document.body.appendChild(c);}
+  var t=document.createElement('div');
+  t.className='toast '+type;
+  t.innerHTML='<span>'+icons[type]+'</span><span>'+msg+'</span>';
+  c.appendChild(t);
+  setTimeout(function(){t.style.opacity='0';t.style.transform='translateX(30px)';t.style.transition='0.3s';setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},350);},dur);
+}
+
+function openModal(id)  { var el=document.getElementById(id); if(el){el.classList.add('open');} }
+function closeModal(id) { var el=document.getElementById(id); if(el){el.classList.remove('open');} }
+
+function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function genId() { return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function fmtDate(d) { if(!d)return'N/A'; try{return new Date(d).toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric'});}catch{return d;} }
+function fmtDateTime(ts) { if(!ts)return'N/A'; try{return new Date(ts).toLocaleString('en-IN',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch{return'';} }
+</script>
+<script>
+  var currentRole='parent', currentTab='login';
+
+  function selectRole(r){
+    currentRole=r;
+    document.getElementById('role-parent').classList.toggle('active',r==='parent');
+    document.getElementById('role-doctor').classList.toggle('active',r==='doctor');
+    showSection();
+  }
+  function selectTab(t){
+    currentTab=t;
+    document.getElementById('tab-login').classList.toggle('active',t==='login');
+    document.getElementById('tab-signup').classList.toggle('active',t==='signup');
+    showSection();
+  }
+  function showSection(){
+    ['parent-login','parent-signup','doctor-login','doctor-signup'].forEach(function(id){
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(currentRole+'-'+currentTab).classList.remove('hidden');
+  }
+
+  function doParentLogin(){
+    var e=document.getElementById('pl-email').value.trim();
+    var p=document.getElementById('pl-pass').value;
+    var r=loginParent(e,p);
+    if(!r.ok){toast(r.msg,'error');return;}
+    toast('Welcome back!','success');
+    setTimeout(function(){
+      var c=DB.get('child_'+e);
+      window.location.href=c?'parent-dashboard.html':'profile-setup.html';
+    },800);
+  }
+
+  function doParentSignup(){
+    var name=document.getElementById('ps-name').value.trim();
+    var rel=document.getElementById('ps-relation').value;
+    var email=document.getElementById('ps-email').value.trim();
+    var pass=document.getElementById('ps-pass').value;
+    var pass2=document.getElementById('ps-pass2').value;
+    var phone=document.getElementById('ps-phone').value.trim();
+    var city=document.getElementById('ps-city').value.trim();
+    var addr=document.getElementById('ps-address').value.trim();
+    if(!isValidEmail(email)){toast('Please enter a valid email.','error');return;}
+    if(!rel){toast('Please select your relation to the child.','error');return;}
+    if(pass!==pass2){toast('Passwords do not match.','error');return;}
+    if(phone.length<10){toast('Please enter a valid 10-digit phone number.','error');return;}
+    var r=registerParent({email:email,password:pass,name:name,phone:phone,address:addr,city:city,relation:rel});
+    if(!r.ok){toast(r.msg,'error');return;}
+    Session.setParent(email);
+    toast('Account created!','success');
+    setTimeout(function(){window.location.href='profile-setup.html';},900);
+  }
+
+  function doDoctorLogin(){
+    var e=document.getElementById('dl-email').value.trim();
+    var p=document.getElementById('dl-pass').value;
+    var r=loginDoctor(e,p);
+    if(!r.ok){toast(r.msg,'error');return;}
+    toast('Welcome, Doctor!','success');
+    setTimeout(function(){window.location.href='doctor-dashboard.html';},800);
+  }
+
+  function doDoctorSignup(){
+    var name=document.getElementById('ds-name').value.trim();
+    var spec=document.getElementById('ds-spec').value;
+    var email=document.getElementById('ds-email').value.trim();
+    var pass=document.getElementById('ds-pass').value;
+    var pass2=document.getElementById('ds-pass2').value;
+    var license=document.getElementById('ds-license').value.trim();
+    var exp=document.getElementById('ds-exp').value;
+    var hospital=document.getElementById('ds-hospital').value.trim();
+    var phone=document.getElementById('ds-phone').value.trim();
+    var city=document.getElementById('ds-city').value.trim();
+    var addr=document.getElementById('ds-address').value.trim();
+    var fee=document.getElementById('ds-fee').value;
+    if(!isValidEmail(email)){toast('Please enter a valid email.','error');return;}
+    if(!spec){toast('Please select your specialization.','error');return;}
+    if(!hospital){toast('Please enter your hospital name.','error');return;}
+    if(!license){toast('Please enter your license number.','error');return;}
+    if(pass!==pass2){toast('Passwords do not match.','error');return;}
+    if(phone.length<10){toast('Please enter a valid phone number.','error');return;}
+    var r=registerDoctor({email:email,password:pass,name:name,specialization:spec,hospital:hospital,licenseNo:license,experience:exp,phone:phone,city:city,address:addr,fee:fee});
+    if(!r.ok){toast(r.msg,'error');return;}
+    Session.setDoctor(email);
+    toast('Doctor account created!','success');
+    setTimeout(function(){window.location.href='doctor-dashboard.html';},900);
+  }
+
+  // Forgot Password
+  var _fRole='parent';
+  function showForgot(role){
+    _fRole=role;
+    document.getElementById('fp-label').textContent=role==='doctor'?'Doctor Email':'Parent Email';
+    document.getElementById('fp-email').value='';
+    document.getElementById('fp-result').innerHTML='';
+    document.getElementById('fp-overlay').style.display='flex';
+    setTimeout(function(){document.getElementById('fp-email').focus();},200);
+  }
+  function closeForgot(){ document.getElementById('fp-overlay').style.display='none'; }
+  function doForgot(){
+    var email=document.getElementById('fp-email').value.trim();
+    var res=document.getElementById('fp-result');
+    if(!email){res.innerHTML='<p style="color:#dc2626;margin:0;">Please enter your email.</p>';return;}
+    var acc=DB.get((_fRole==='doctor'?'doctor_':'parent_')+email);
+    if(!acc){res.innerHTML='<p style="color:#dc2626;margin:0;">No '+_fRole+' account found with this email.</p>';return;}
+    window._fpwd=acc.password;
+    res.innerHTML='<div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:14px;margin-top:4px;">'
+      +'<div style="font-size:13px;font-weight:700;color:#166534;margin-bottom:8px;">Account found: '+acc.name+'</div>'
+      +'<div style="background:white;border:1px solid #bbf7d0;border-radius:6px;padding:12px;display:flex;align-items:center;justify-content:space-between;">'
+      +'<div><div style="font-size:10px;color:#6b7280;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Your Password</div>'
+      +'<div id="fp-pwd" style="font-size:20px;font-weight:700;color:#0d9488;font-family:monospace;">'+acc.password+'</div></div>'
+      +'<button onclick="fpCopy()" style="background:#dcfce7;border:1px solid #86efac;border-radius:6px;padding:7px 14px;font-size:12px;font-weight:700;color:#166534;cursor:pointer;">Copy</button>'
+      +'</div></div>';
+  }
+  function fpCopy(){
+    if(window._fpwd){ navigator.clipboard.writeText(window._fpwd); toast('Copied!','success'); }
+  }
+
+  // Init
+  var _p=new URLSearchParams(window.location.search);
+  if(_p.get('role')==='doctor') selectRole('doctor');
+  if(_p.get('tab')==='signup') selectTab('signup');
+  showSection();
+  if(Session.isParent()) window.location.href='parent-dashboard.html';
+  if(Session.isDoctor()) window.location.href='doctor-dashboard.html';
+</script>
+
+<div id="fp-overlay" style="display:none;position:fixed;inset:0;background:rgba(10,22,40,0.7);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:white;border-radius:20px;width:100%;max-width:400px;box-shadow:0 40px 80px rgba(0,0,0,0.3);overflow:hidden;" onclick="event.stopPropagation()">
+    <div style="background:#f0fdf9;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ccfbf1;">
+      <div style="font-size:15px;font-weight:700;">🔑 Forgot Password</div>
+      <button onclick="closeForgot()" style="background:#e2e8f0;border:none;width:26px;height:26px;border-radius:50%;cursor:pointer;">✕</button>
+    </div>
+    <div style="padding:20px;">
+      <p style="font-size:13.5px;color:#64748b;margin:0 0 14px;line-height:1.6;">Enter your email and we'll show your password.</p>
+      <div class="form-group">
+        <label id="fp-label">Email Address</label>
+        <input type="email" id="fp-email" class="form-control" placeholder="your@email.com">
+      </div>
+      <div id="fp-result" style="margin-top:10px;"></div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button onclick="closeForgot()" class="btn btn-secondary" style="flex:1;">Cancel</button>
+        <button onclick="doForgot()" class="btn btn-primary" style="flex:1;">Find Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
